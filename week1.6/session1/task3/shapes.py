@@ -41,10 +41,9 @@ class Shape:
 # Make sure that it inherits properly from Shape!
 
 class Circle(Shape):
-    def __init__(self, radius):
-        super(Shape).__init__("red", (0,0))
+    def __init__(self, position, colour, radius):
+        super().__init__(position, colour)
         self.radius = radius
-        self.centre = self.position
         
     def area(self):
         """
@@ -62,4 +61,4 @@ class Circle(Shape):
         
     # Implement a __str__() method here
     def __str__(self):
-        return f"({self.colour} circle radius {self.radius} at {self.centre}, {self.radius})"
+        return f"{self.colour} circle radius {self.radius} at {self.position}"
