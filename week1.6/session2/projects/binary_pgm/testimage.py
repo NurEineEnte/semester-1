@@ -1,0 +1,2 @@
+import image
+myimage = Image()
