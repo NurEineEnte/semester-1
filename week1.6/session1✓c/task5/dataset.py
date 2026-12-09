@@ -33,6 +33,23 @@ class QuakeDataset:
 
         The new data replaces any existing data.
         """
+        reader = self.feed.reader()
+        for info in reader:
+            time = info["time"]
+            time = datetime.fromisoformat(time)
+            longitude = info["longitude"]
+            latitude = info["latitude"]
+            depth = info["depth"]
+            mangitude = info["mag"]
+            q = Quake(time, longitude, latitude, depth, mangitude)
+            self.data.append(q)
+
+        # when: datetime
+        # longitude: float
+        # latitude: float
+        # depth: float
+        # magnitude: float
+
         # Write code here to replace existing data with new earthquake data.
         # Use the value returned by the feed's reader() method as the
         # subject of a for loop.
@@ -46,12 +63,27 @@ class QuakeDataset:
         """
         Returns the size of this dataset.
         """
-        # Write code here that returns the number of quakes downloaded
+        return len(self.data)
 
     def __str__(self):
         """
         Returns information on this dataset as a string.
         """
+        stringdata = []
+        stringdata.append(f"{len(self)} quakes, from {self.feed}")
+        stringdata.append(f"Mean depth = {self.mean_depth()}")
+        stringdata.append(f"Mean Magnitude = {self.mean_magnitude()}")
+        stringdata.append("\n")
+        strongest = self.strongest_quake()
+        stringdata.append(f"Strongest quake occured at {strongest.when}")
+        stringdata.append(f"at {strongest.longitude} longitude, {strongest.latitude} latitude")
+        stringdata.append(f"the depth was {strongest.depth}")
+        stringdata.append(f"the magnitude was {strongest.magnitude}")
+
+        stringoutput = ""
+        for i in stringdata:
+            stringoutput += i + "\n"
+        return stringoutput
         # Write code here to create and return a string representation
         # (Include number of quakes and details of the feed that was used)
 
@@ -62,13 +94,18 @@ class QuakeDataset:
         if len(self.data) == 0:
             raise QuakeDatasetError("dataset is empty")
 
-        total = sum(quake.depth for quake in self.data)
+        total = sum(float(quake.depth) for quake in self.data)
         return total / len(self.data)
 
     def mean_magnitude(self):
         """
         Returns the mean magnitude of the quakes in this dataset.
         """
+        if len(self.data) == 0:
+            raise QuakeDatasetError("dataset is empty")
+
+        total = sum(float(quake.magnitude) for quake in self.data)
+        return total / len(self.data)
         # Write code here that computes the mean magnitude of all the
         # quakes currently in the dataset
 
@@ -89,5 +126,13 @@ class QuakeDataset:
         """
         Returns details of the strongest quake in this dataset.
         """
+        if len(self.data) == 0:
+            raise QuakeDatasetError("dataset is empty")
+
+        deepest = self.data[0]
+        for quake in self.data[1:]:
+            if quake.depth > deepest.depth:
+                deepest = quake
+            return deepest
         # Write code here that finds and returns the strongest quake
         # (i.e., the one with the largest magnitude)
